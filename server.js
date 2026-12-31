@@ -18,6 +18,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { spawn } = require('child_process');
 const { Bridge } = require('./src/bridge');
 const { normalizeConfig, encodeShareCode, decodeShareCode, LANGUAGES } = require('./src/config');
 const { HttpError } = require('./src/util');
@@ -26,7 +27,20 @@ const pkg = require('./package.json');
 const ROOT = __dirname;
 const PLUGIN_INSTALL_URL =
   process.env.NAB_PLUGIN_URL || 'https://raw.githubusercontent.com/Poe1924/nuvio-audio-bridge/main/manifest.json';
+const WINDOWS_DOWNLOAD_URL =
+  process.env.NAB_WINDOWS_URL || 'https://github.com/Poe1924/nuvio-audio-bridge/releases/latest';
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
+
+function openBrowser(url) {
+  try {
+    const command = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+    const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+    const child = spawn(command, args, { stdio: 'ignore', detached: true });
+    if (child && child.unref) child.unref();
+  } catch (error) {
+    /* the URL is printed in the terminal anyway */
+  }
+}
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -205,6 +219,7 @@ function createServer(options = {}) {
           ok: true,
           version: pkg.version,
           pluginInstallUrl,
+          windowsDownloadUrl: WINDOWS_DOWNLOAD_URL,
           languages: LANGUAGES,
           ffmpeg: bridge.mergeManager.ffmpegAvailable(),
           ffprobe: bridge.mergeManager.ffprobeAvailable(),
@@ -322,6 +337,9 @@ function printBanner(port) {
   console.log('  Nuvio plugin install link (paste in Nuvio > Settings > Plugins):');
   console.log('    ' + PLUGIN_INSTALL_URL);
   console.log('');
+  console.log('  Windows one-click package (Node.js and ffmpeg included):');
+  console.log('    ' + WINDOWS_DOWNLOAD_URL);
+  console.log('');
   const bridge = createServerBridgeStatus();
   console.log('  ffmpeg: ' + (bridge.ffmpeg ? 'found' : 'NOT FOUND') + '   ffprobe: ' + (bridge.ffprobe ? 'found' : 'NOT FOUND'));
   if (!bridge.ffmpeg || !bridge.ffprobe) {
@@ -352,6 +370,9 @@ if (require.main === module) {
   });
   server.listen(port, host, () => {
     printBanner(port);
+    if (process.env.NAB_OPEN_BROWSER === '1' || process.env.NAB_OPEN_BROWSER === 'true') {
+      openBrowser('http://127.0.0.1:' + port + '/configure');
+    }
   });
   const shutdown = () => {
     try {
@@ -366,4 +387,4 @@ if (require.main === module) {
   process.on('SIGTERM', shutdown);
 }
 
-module.exports = { createServer, addonManifest, addonStreamItem };
+module.exports = { createServer, addonManifest, addonStreamItem, openBrowser };

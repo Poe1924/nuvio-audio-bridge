@@ -10,9 +10,20 @@ Paste this link in **Nuvio → Settings → Plugins → Add repository**, then i
 https://raw.githubusercontent.com/Poe1924/nuvio-audio-bridge/main/manifest.json
 ```
 
-After install, tap the **gear (config) button** on **Audio Bridge**.
+The gear is **not** on the repository card. In **Nuvio → Settings → Media**, scroll down below the repository list to **Providers**, then tap the **gear icon** on **Audio Bridge**.
 
-> The plugin is only the client. Start the Audio Bridge server first (step 2 below). The server does the merging with ffmpeg.
+> The plugin is only the client. Start Audio Bridge on your PC first (see below). The merge runs only on your PC with ffmpeg.
+
+## Windows one-click package (no setup)
+
+Download **`nuvio-audio-bridge-windows.zip`** from [GitHub Releases](https://github.com/Poe1924/nuvio-audio-bridge/releases/latest). It includes Node.js, ffmpeg and ffprobe.
+
+1. Unzip the ZIP.
+2. Run **`Start Audio Bridge.bat`**.
+3. A console window opens. Your browser opens `http://127.0.0.1:8787/configure`.
+4. Keep the console window open while you watch. Close it to stop.
+
+All settings and the merge stay on your PC. Only your own addon and plugin links are contacted.
 
 You can also install the **local addon** instead. In **Nuvio → Addons → Add addon**, paste:
 
@@ -62,6 +73,7 @@ Useful environment variables:
 | `FFPROBE_PATH` | `ffprobe` | Path to the ffprobe program |
 | `NAB_CONFIG_PATH` | `./config.json` | Where the settings are saved |
 | `NAB_DATA_DIR` | `./data` | Where the temporary HLS merge files go |
+| `NAB_OPEN_BROWSER` | off | Set to `1` to open the setup page in a browser on start |
 
 ## 2. Configure it
 
@@ -117,8 +129,9 @@ If no audio provider is mapped (or ffmpeg/ffprobe is missing), the bridge still 
 
 ## Troubleshooting
 
+- **The gear icon is not on the repository card** — scroll down in **Nuvio → Settings → Media** to the **Providers** section. The gear is on the **Audio Bridge** provider card there.
 - **The plugin test shows 0 streams** — check that the server is running (`http://127.0.0.1:8787/api/status` in a browser). Check the **Bridge URL** in the plugin settings. On a phone or TV, use the computer's LAN IP, not `127.0.0.1`.
-- **`ffmpeg or ffprobe missing`** — install ffmpeg (it includes ffprobe), or set `FFMPEG_PATH` and `FFPROBE_PATH` and start the server again.
+- **`ffmpeg or ffprobe missing`** — use the Windows ZIP package (it includes ffmpeg), or install ffmpeg (it includes ffprobe), or set `FFMPEG_PATH` and `FFPROBE_PATH` and start the server again.
 - **"Merge failed"** or a black video — run the server in a terminal and read the warnings. Often the provider stream expired or needs a header it does not send. Try another stream or another video provider.
 - **A provider's language is not detected** — set its language in the config page instead of **Auto-detect**. Type the exact provider name shown in the list. For a Nuvio plugin provider the name is `<plugin name> / <scraper name>`.
 - **First play takes a few seconds** — ffmpeg must write the first HLS segment before Nuvio can start. Later plays are faster.
