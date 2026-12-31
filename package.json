@@ -1,6 +1,6 @@
 {
   "name": "nuvio-audio-bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Local Nuvio plugin and server that merges audio tracks from your addons and plugins into the video stream of the provider you choose.",
   "main": "server.js",

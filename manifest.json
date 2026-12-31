@@ -1,6 +1,6 @@
 {
   "name": "Audio Bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local intermediate plugin. It collects streams from your addons and plugins, keeps the video from the provider you choose, and merges audio tracks (one per language) into it with the local Audio Bridge server.",
   "author": "Poe1924",
   "scrapers": [
@@ -8,7 +8,7 @@
       "id": "audio-bridge",
       "name": "Audio Bridge",
       "description": "Talks to your local Audio Bridge server (node server.js). Video comes from the provider you choose; audio tracks come from the providers you map to languages.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Poe1924",
       "supportedTypes": ["movie", "tv"],
       "filename": "providers/audio-bridge.js",

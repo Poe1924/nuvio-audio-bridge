@@ -15,50 +15,50 @@ function onSettings() {
     { type: "header", label: "Audio Bridge" },
     {
       type: "info",
-      label: "This plugin asks the Audio Bridge server for one merged stream: the video from the provider you choose, plus one audio track for each language you map."
+      label: "This plugin asks the Audio Bridge program on your PC for one merged stream: the video from the provider you choose, plus one audio track for each language you map. The merge runs only on your PC."
     },
     {
       type: "info",
-      label: "Start the server first: node server.js. Then open the config page in a browser: http://127.0.0.1:8787/configure (use your server IP if Nuvio is on another device). Add your addon and plugin links there, choose the video provider and languages, then click Save and Export."
+      label: "Step 1: Start Audio Bridge on your PC (on Windows: unzip the release package and run Start Audio Bridge.bat; it opens http://127.0.0.1:8787/configure). Step 2: on that page add your addon and plugin links, choose the video provider and the language of each provider, then click Save and Export. Step 3: install this plugin and search a movie. The fields below are optional and override the setup page."
     },
     {
       type: "text",
       key: "bridgeUrl",
       label: "Bridge URL",
       placeholder: "http://127.0.0.1:8787",
-      description: "Address of the Audio Bridge server. Use http://<server-ip>:8787 when Nuvio runs on another device."
+      description: "Address of the Audio Bridge program. Use http://<server-ip>:8787 when Nuvio runs on another device than Audio Bridge."
     },
     {
       type: "text",
       key: "sources",
       label: "Addon / plugin links (optional here)",
       placeholder: "https://addon.example/manifest.json, https://plugin.example/manifest.json",
-      description: "Copy of the Sources list. Separate links with a comma. Leave empty to use the settings saved on the config page."
+      description: "Paste the manifest links of the addons and plugins you want to connect. Separate links with a comma or a space. Leave empty to use the settings saved on the setup page."
     },
     {
       type: "text",
       key: "videoProvider",
       label: "Video provider (optional here)",
       placeholder: "Provider name from the config page",
-      description: "Provider that gives the video stream. Leave empty to use the settings saved on the config page."
+      description: "Provider that gives the video stream (for example the addon name). Leave empty to use the settings saved on the setup page, or leave empty for automatic."
     },
     {
       type: "text",
       key: "languages",
       label: "Provider languages (optional here)",
       placeholder: "Provider A=pt-BR, Provider B=es",
-      description: "Language for each provider that gives audio. Write Provider=language, and separate pairs with a comma. Leave empty to use the settings saved on the config page."
+      description: "Language for each provider that gives audio. Write Provider=language, and separate pairs with a comma. Leave empty to use the settings saved on the setup page."
     },
     {
       type: "text",
       key: "shareCode",
       label: "Import share code (from the Export button)",
       placeholder: "NAB1:...",
-      description: "Paste an exported share text here to use all settings and providers from it. It replaces the server settings and the fields above."
+      description: "Paste an exported share text here to use all settings and providers from it. It replaces the saved settings and the fields above."
     },
     {
       type: "info",
-      label: "Export button: the config page has an Export button that copies all settings and provider links as one text. Paste that text here, or into the Import box on another config page."
+      label: "Export button: the local setup page has an Export button that copies all settings and provider links as one text. Paste that text here, or into the Import box on the setup page."
     }
   ];
 }
