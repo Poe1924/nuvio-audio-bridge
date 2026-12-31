@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuvio Audio Bridge - Setup</title>
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --card: #141a2e;
+    --card2: #1a2238;
+    --line: #2a3450;
+    --text: #eef1fb;
+    --muted: #9aa6c4;
+    --primary: #7c6cff;
+    --primary2: #23c4a7;
+    --danger: #ff6b7a;
+    --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1000px 500px at 10% -10%, rgba(124,108,255,.28), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(35,196,167,.18), transparent 55%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+  header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand { display: flex; gap: 12px; align-items: center; flex: 1 1 320px; }
+  .brand img { width: 52px; height: 52px; border-radius: 14px; }
+  h1 { font-size: 22px; margin: 0 0 2px; }
+  .sub { margin: 0; color: var(--muted); font-size: 14px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: var(--card2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: rgba(61,220,151,.35); }
+  .pill.ok .dot { background: var(--ok); }
+  .pill.bad { color: var(--danger); border-color: rgba(255,107,122,.4); }
+  .pill.bad .dot { background: var(--danger); }
+  .card {
+    background: linear-gradient(180deg, var(--card), rgba(20,26,46,.92));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 14px 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 6px; }
+  p { line-height: 1.45; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0; }
+  .warn { color: #ffcf8b; }
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: #0e1426;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+  }
+  select { font-family: inherit; }
+  textarea:focus, input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,108,255,.22); }
+  textarea { resize: vertical; min-height: 84px; }
+  button {
+    border: 0; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 650;
+    cursor: pointer; color: #fff; background: var(--card2); border: 1px solid var(--line);
+  }
+  button:hover { filter: brightness(1.12); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: linear-gradient(90deg, var(--primary), #5b8cff); border: 0; }
+  button.secondary { background: #1d2942; }
+  button.small { padding: 7px 10px; font-size: 13px; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .copyrow { display: flex; gap: 8px; align-items: stretch; }
+  .copyrow code {
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
+    background: #0e1426; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 12.5px; color: #cfe0ff;
+  }
+  .copyrow button { white-space: nowrap; }
+  .list { margin-top: 10px; display: grid; gap: 8px; }
+  .source-row { display: flex; gap: 10px; align-items: flex-start; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .source-row .mark { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
+  .source-row.ok .mark { background: var(--ok); }
+  .source-row.err .mark { background: var(--danger); }
+  .source-row .body { min-width: 0; flex: 1; }
+  .source-row .name { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+  .source-row .url { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .source-row .error { color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 650; margin-left: 6px; vertical-align: middle; }
+  .badge.addon { background: rgba(35,196,167,.16); color: #66e3cb; }
+  .badge.plugin { background: rgba(124,108,255,.2); color: #b5adff; }
+  .badge.muted { background: #24304d; color: var(--muted); }
+  .lang-row {
+    display: grid; grid-template-columns: 1fr minmax(190px, 260px); gap: 10px; align-items: center;
+    background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 8px;
+  }
+  .lang-row .pname { font-weight: 650; font-size: 14px; overflow-wrap: anywhere; }
+  .lang-row .pmeta { color: var(--muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+  .banner { display: none; border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: 14px; line-height: 1.45; }
+  .banner.show { display: block; }
+  .banner.error { background: rgba(255,107,122,.14); border: 1px solid rgba(255,107,122,.45); color: #ffc7ce; }
+  .banner.info { background: rgba(124,108,255,.14); border: 1px solid rgba(124,108,255,.45); color: #d9d4ff; }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 22px; }
+  .sticky-actions { margin: 16px 0 6px; }
+  @media (max-width: 620px) {
+    .lang-row { grid-template-columns: 1fr; }
+    .copyrow { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <img src="/logo.svg" alt="Audio Bridge">
+      <div>
+        <h1>Nuvio Audio Bridge</h1>
+        <p class="sub">Video from one provider. Audio tracks from the others. Runs on your own device or home network.</p>
+      </div>
+    </div>
+    <span id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Checking server...</span></span>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <section class="card">
+    <h2>1. Install in Nuvio</h2>
+    <div class="field">
+      <label>Nuvio plugin (runs on your device, recommended)</label>
+      <div class="copyrow">
+        <code id="pluginUrl">...</code>
+        <button class="small" data-copy="pluginUrl">Copy</button>
+      </div>
+      <p class="hint">In Nuvio: Settings &rarr; Plugins &rarr; paste the link &rarr; Install. Then tap the gear on "Audio Bridge".</p>
+    </div>
+    <div class="field">
+      <label>Local addon (the Config button in Nuvio opens this page)</label>
+      <div class="copyrow">
+        <code id="addonUrl">...</code>
+        <button class="small" data-copy="addonUrl">Copy</button>
+      </div>
+      <p class="hint" id="lanUrls"></p>
+      <p class="hint">In Nuvio: Addons &rarr; Add addon &rarr; paste the link. Then tap the Config button on "Audio Bridge (Local)".</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Addon and plugin links</h2>
+    <p class="hint">Paste one link per line. Stremio/Nuvio addon manifests and Nuvio plugin manifests both work.</p>
+    <textarea id="sources" rows="5" spellcheck="false" placeholder="https://addon-one.example/manifest.json&#10;https://raw.githubusercontent.com/user/plugin/main/manifest.json"></textarea>
+    <div class="actions">
+      <button id="scanBtn" class="secondary">Scan sources</button>
+      <span id="scanMsg" class="hint"></span>
+    </div>
+    <div id="sourceList" class="list"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Video provider</h2>
+    <p class="hint">The video stream comes from this provider (its best quality stream). The audio of every other provider is merged into it.</p>
+    <select id="videoProvider"></select>
+  </section>
+
+  <section class="card">
+    <h2>4. Audio language for each provider</h2>
+    <p class="hint">Pick the language each provider gives. The plugin takes the audio from each provider and merges it into the video. "Auto-detect" reads the language from the stream title. "Not used" skips the provider.</p>
+    <div id="languageRows"></div>
+    <p id="langEmpty" class="hint">Add links above and click "Scan sources" to list your providers.</p>
+  </section>
+
+  <section class="card">
+    <h2>5. TMDB API key (optional)</h2>
+    <input id="tmdbApiKey" type="text" autocomplete="off" spellcheck="false" placeholder="Only needed for addon mode with Nuvio plugin links">
+    <p class="hint">The Nuvio plugin sends Nuvio's own TMDB key. Add a key here only if you use the local addon and your links include Nuvio plugins.</p>
+  </section>
+
+  <div class="actions sticky-actions">
+    <button id="saveBtn" class="primary">Save settings</button>
+    <span id="saveMsg" class="hint"></span>
+  </div>
+
+  <section class="card" id="share">
+    <h2>Export and import</h2>
+    <p class="hint">Export copies a text with all settings and provider links. Send it to another person. They can paste it into the Nuvio plugin "Import share code" field, or into the Import box below.</p>
+    <div class="actions">
+      <button id="exportBtn" class="primary">Export (copy share text)</button>
+      <span id="exportMsg" class="hint"></span>
+    </div>
+    <textarea id="shareCode" rows="4" readonly spellcheck="false" placeholder="The share text appears here"></textarea>
+    <label>Import a share text</label>
+    <textarea id="importCode" rows="3" spellcheck="false" placeholder="Paste NAB1:... here"></textarea>
+    <div class="actions">
+      <button id="importBtn" class="secondary">Import and save</button>
+      <span id="importMsg" class="hint"></span>
+    </div>
+    <p class="hint warn">The share text can contain private addon links and tokens. Share it only with people you trust.</p>
+  </section>
+
+  <footer>Keep this server running while you watch. Do not open this port to the internet.</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { config: null, status: null, catalog: null, languages: [] };
+
+  function api(path, method, body) {
+    return fetch(path, {
+      method: method || 'GET',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function parseSourceLines(text) {
+    var parts = String(text || '').split(/[\n,]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var value = parts[i].trim().replace(/^["'<]+|["'>]+$/g, '');
+      if (value && /^https?:\/\//i.test(value) && out.indexOf(value) === -1) out.push(value);
+    }
+    return out;
+  }
+
+  function collectLanguages() {
+    var out = {};
+    var selects = document.querySelectorAll('select[data-lang-provider]');
+    for (var i = 0; i < selects.length; i++) {
+      var key = selects[i].getAttribute('data-lang-provider');
+      if (key) out[key] = selects[i].value;
+    }
+    return out;
+  }
+
+  function currentFormConfig() {
+    return {
+      sources: parseSourceLines($('sources').value),
+      videoProvider: $('videoProvider').value || '',
+      languages: collectLanguages(),
+      tmdbApiKey: $('tmdbApiKey').value.trim()
+    };
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      return !!ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  var msgTimers = {};
+  function setMsg(id, text) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    if (msgTimers[id]) clearTimeout(msgTimers[id]);
+    if (text) msgTimers[id] = setTimeout(function () { el.textContent = ''; }, 6000);
+  }
+
+  function showBanner(text, kind) {
+    var el = $('banner');
+    if (!text) { el.className = 'banner'; el.textContent = ''; return; }
+    el.className = 'banner show ' + (kind || 'info');
+    el.textContent = text;
+  }
+
+  function kindBadge(kind) {
+    if (kind === 'stremio-addon') return '<span class="badge addon">Addon</span>';
+    if (kind === 'nuvio-plugin') return '<span class="badge plugin">Nuvio plugin</span>';
+    return '<span class="badge muted">Source</span>';
+  }
+
+  function escapeHtml(text) {
+    return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function langOptionHtml(code, label) {
+    return '<option value="' + escapeHtml(code) + '">' + escapeHtml(label) + '</option>';
+  }
+
+  function languageOptionsHtml(selected) {
+    var html = '';
+    html += langOptionHtml('auto', 'Auto-detect');
+    html += langOptionHtml('off', 'Not used for audio');
+    var known = false;
+    var list = state.languages || [];
+    var groups = list.map(function (lang) {
+      if (lang.code === selected) known = true;
+      var suffix = selected && lang.code.toLowerCase() === String(selected).toLowerCase() ? ' (saved)' : '';
+      return langOptionHtml(lang.code, lang.code + ' - ' + lang.name + suffix);
+    }).join('');
+    html += '<optgroup label="Languages">' + groups + '</optgroup>';
+    if (selected && !known && selected !== 'auto' && selected !== 'off') {
+      html = langOptionHtml(selected, selected + ' (saved)') + html;
+    }
+    return html;
+  }
+
+  function savedLangFor(config, provider) {
+    var langs = (config && config.languages) || {};
+    var names = [provider.key, provider.name, provider.sourceName];
+    for (var i = 0; i < names.length; i++) {
+      if (names[i] && Object.prototype.hasOwnProperty.call(langs, names[i])) return langs[names[i]];
+    }
+    var lowered = names.filter(Boolean).map(function (n) { return String(n).trim().toLowerCase(); });
+    var keys = Object.keys(langs);
+    for (var j = 0; j < keys.length; j++) {
+      if (lowered.indexOf(String(keys[j]).trim().toLowerCase()) !== -1) return langs[keys[j]];
+    }
+    return 'auto';
+  }
+
+  function renderSourceList() {
+    var box = $('sourceList');
+    var catalog = state.catalog;
+    if (!catalog) { box.innerHTML = ''; return; }
+    var html = '';
+    catalog.sources.forEach(function (src) {
+      if (src.ok) {
+        var providerNames = (src.providers || []).map(function (p) { return p.name; }).join(', ');
+        html += '<div class="source-row ok"><span class="mark"></span><div class="body">' +
+          '<div class="name">' + escapeHtml(src.name) + kindBadge(src.kind) + (src.version ? ' <span class="badge muted">v' + escapeHtml(src.version) + '</span>' : '') + '</div>' +
+          '<div class="url">' + escapeHtml(src.url) + '</div>' +
+          (providerNames ? '<div class="pmeta hint">Providers: ' + escapeHtml(providerNames) + '</div>' : '') +
+          '</div></div>';
+      } else {
+        html += '<div class="source-row err"><span class="mark"></span><div class="body">' +
+          '<div class="name">Link failed</div>' +
+          '<div class="url">' + escapeHtml(src.url) + '</div>' +
+          '<div class="error">' + escapeHtml(src.error) + '</div>' +
+          '</div></div>';
+      }
+    });
+    box.innerHTML = html;
+  }
+
+  function renderProviders(preferred) {
+    var prefs = preferred || {};
+    var config = state.config || {};
+    var catalog = state.catalog;
+    var providers = catalog && catalog.providers ? catalog.providers : [];
+
+    // Video provider select
+    var wantedVideo = prefs.videoProvider != null ? prefs.videoProvider : (config.videoProvider || '');
+    var videoSelect = $('videoProvider');
+    var videoHtml = '<option value="">Auto - best provider and best quality</option>';
+    var found = false;
+    providers.forEach(function (p) {
+      var selected = String(wantedVideo).toLowerCase() === String(p.key).toLowerCase();
+      if (selected) found = true;
+      videoHtml += '<option value="' + escapeHtml(p.key) + '"' + (selected ? ' selected' : '') + '>' + escapeHtml(p.key) + (p.kind === 'nuvio-plugin' ? ' (Nuvio plugin)' : ' (Addon)') + '</option>';
+    });
+    if (wantedVideo && !found) {
+      videoHtml += '<option value="' + escapeHtml(wantedVideo) + '" selected>' + escapeHtml(wantedVideo) + ' (saved, not found in links)</option>';
+    }
+    videoSelect.innerHTML = videoHtml;
+
+    // Language rows
+    var langBox = $('languageRows');
+    var prefsLangs = prefs.languages || null;
+    var rowsHtml = '';
+    var seen = {};
+    providers.forEach(function (p) {
+      seen[String(p.key).toLowerCase()] = true;
+      var selected = prefsLangs && Object.prototype.hasOwnProperty.call(prefsLangs, p.key) ? prefsLangs[p.key] : savedLangFor(config, p);
+      rowsHtml += '<div class="lang-row"><div><div class="pname">' + escapeHtml(p.key) + kindBadge(p.kind) + '</div>' +
+        '<div class="pmeta">' + (p.kind === 'nuvio-plugin' ? 'Nuvio plugin provider' : 'Addon') + (p.sourceName && p.sourceName !== p.name ? ' - from ' + escapeHtml(p.sourceName) : '') + '</div></div>' +
+        '<select data-lang-provider="' + escapeHtml(p.key) + '">' + languageOptionsHtml(selected) + '</select></div>';
+    });
+    // Keep saved mappings whose provider is not in the current link list.
+    var saved = Object.assign({}, config.languages || {}, prefsLangs || {});
+    Object.keys(saved).forEach(function (key) {
+      if (seen[String(key).toLowerCase()]) return;
+      var providerNames = providers.map(function (p) { return String(p.key).toLowerCase(); });
+      if (providerNames.indexOf(String(key).toLowerCase()) !== -1) return;
+      rowsHtml += '<div class="lang-row"><div><div class="pname">' + escapeHtml(key) + '<span class="badge muted">saved</span></div>' +
+        '<div class="pmeta">This provider is not in the current links. Set it to "Not used" to remove it.</div></div>' +
+        '<select data-lang-provider="' + escapeHtml(key) + '">' + languageOptionsHtml(saved[key]) + '</select></div>';
+    });
+    langBox.innerHTML = rowsHtml;
+    $('langEmpty').style.display = providers.length || rowsHtml ? 'none' : 'block';
+
+    // Make sure every select shows the saved option as selected.
+    var selects = langBox.querySelectorAll('select[data-lang-provider]');
+    for (var i = 0; i < selects.length; i++) {
+      var key = selects[i].getAttribute('data-lang-provider');
+      var val = prefsLangs && Object.prototype.hasOwnProperty.call(prefsLangs, key) ? prefsLangs[key] : (saved[key] || 'auto');
+      selects[i].value = val;
+    }
+  }
+
+  function scan(quiet) {
+    var sources = parseSourceLines($('sources').value);
+    var previousVideo = $('videoProvider') ? $('videoProvider').value : '';
+    var previousLangs = collectLanguages();
+    if (!sources.length) {
+      state.catalog = { sources: [], providers: [] };
+      renderSourceList();
+      renderProviders({ videoProvider: previousVideo, languages: previousLangs });
+      if (!quiet) setMsg('scanMsg', 'Add at least one link first.');
+      return Promise.resolve();
+    }
+    setMsg('scanMsg', 'Scanning...');
+    $('scanBtn').disabled = true;
+    return api('/api/probe', 'POST', { sources: sources })
+      .then(function (data) {
+        state.catalog = { sources: data.sources || [], providers: data.providers || [] };
+        renderSourceList();
+        renderProviders({ videoProvider: previousVideo, languages: previousLangs });
+        var good = (data.providers || []).length;
+        setMsg('scanMsg', good ? ('Found ' + good + ' provider' + (good === 1 ? '' : 's') + '.') : 'No providers found. Check the links.');
+      })
+      .catch(function (error) {
+        setMsg('scanMsg', 'Scan failed: ' + error.message);
+      })
+      .then(function () { $('scanBtn').disabled = false; });
+  }
+
+  function applyConfigToForm(config) {
+    state.config = config;
+    $('sources').value = (config.sources || []).join('\n');
+    $('tmdbApiKey').value = config.tmdbApiKey || '';
+    renderProviders({ videoProvider: config.videoProvider || '', languages: config.languages || {} });
+  }
+
+  function save() {
+    setMsg('saveMsg', 'Saving...');
+    $('saveBtn').disabled = true;
+    return api('/api/config', 'POST', { config: currentFormConfig() })
+      .then(function (data) {
+        state.config = data.config;
+        setMsg('saveMsg', 'Saved. Nuvio will use these settings on the next search.');
+      })
+      .catch(function (error) { setMsg('saveMsg', 'Save failed: ' + error.message); })
+      .then(function () { $('saveBtn').disabled = false; });
+  }
+
+  function exportShare() {
+    setMsg('exportMsg', 'Building share text...');
+    return api('/api/export', 'POST', { config: currentFormConfig() })
+      .then(function (data) {
+        $('shareCode').value = data.code;
+        return copyText(data.code).then(function (copied) {
+          setMsg('exportMsg', copied ? 'Copied to clipboard. Paste it to the other person.' : 'Share text is ready below. Select it and copy it.');
+        });
+      })
+      .catch(function (error) { setMsg('exportMsg', 'Export failed: ' + error.message); });
+  }
+
+  function importShare() {
+    var code = $('importCode').value.trim();
+    if (!code) { setMsg('importMsg', 'Paste a share text first.'); return; }
+    setMsg('importMsg', 'Importing...');
+    return api('/api/import', 'POST', { code: code })
+      .then(function (data) {
+        applyConfigToForm(data.config);
+        $('importCode').value = '';
+        setMsg('importMsg', 'Imported and saved.');
+        return scan(true);
+      })
+      .catch(function (error) { setMsg('importMsg', 'Import failed: ' + error.message); });
+  }
+
+  function load() {
+    return Promise.all([api('/api/status'), api('/api/config')]).then(function (results) {
+      var status = results[0];
+      var configResult = results[1];
+      state.status = status;
+      state.languages = status.languages || [];
+      state.config = configResult.config;
+
+      $('pluginUrl').textContent = status.pluginInstallUrl || '';
+      $('addonUrl').textContent = (status.urls && status.urls.addonLocal) || (location.origin + '/manifest.json');
+      var lan = (status.urls && status.urls.addonLan) || [];
+      $('lanUrls').innerHTML = lan.length
+        ? 'From other devices on your network, use: ' + lan.map(function (u) { return '<code>' + escapeHtml(u) + '</code>'; }).join(' or ')
+        : 'No LAN address found. Use this page\'s address on other devices.';
+
+      var pill = $('statusPill');
+      if (status.ffmpeg && status.ffprobe) {
+        pill.className = 'pill ok';
+        $('statusText').textContent = 'Server ready (ffmpeg found)';
+      } else {
+        pill.className = 'pill bad';
+        $('statusText').textContent = 'ffmpeg or ffprobe missing';
+        showBanner('ffmpeg or ffprobe was not found. The bridge can still list providers, but it cannot merge audio. Install ffmpeg (it includes ffprobe), then start the server again. You can also set FFMPEG_PATH and FFPROBE_PATH.', 'error');
+      }
+
+      applyConfigToForm(configResult.config);
+      return scan(true);
+    }).catch(function (error) {
+      $('statusPill').className = 'pill bad';
+      $('statusText').textContent = 'Server unreachable';
+      showBanner('Cannot reach the bridge server: ' + error.message, 'error');
+    });
+  }
+
+  $('scanBtn').addEventListener('click', function () { scan(false); });
+  $('saveBtn').addEventListener('click', function () { save(); });
+  $('exportBtn').addEventListener('click', function () { exportShare(); });
+  $('importBtn').addEventListener('click', function () { importShare(); });
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.getAttribute) return;
+    var copyId = target.getAttribute('data-copy');
+    if (!copyId) return;
+    var text = ($(copyId) && $(copyId).textContent) || '';
+    copyText(text).then(function (ok) {
+      target.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(function () { target.textContent = 'Copy'; }, 1800);
+    });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
